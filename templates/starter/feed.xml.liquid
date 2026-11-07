@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>{{ site.title | escape }}</title>
+    <link>{{ site.url }}</link>
+    <description>{{ site.description | default: "Edge publication platform" | escape }}</description>
+    <language>en-us</language>
+    <lastBuildDate>{{ last_build_date }}</lastBuildDate>
+    <atom:link href="{{ site.url }}/feed.xml" rel="self" type="application/rss+xml" />
+    {% for post in posts %}
+    <item>
+      <title>{{ post.title | escape }}</title>
+      <link>{{ site.url }}/posts/{{ post.slug }}</link>
+      <guid isPermaLink="true">{{ site.url }}/posts/{{ post.slug }}</guid>
+      <pubDate>{{ post.pub_date }}</pubDate>
+      <description>{{ post.excerpt | default: post.content | strip_html | truncate: 300 | escape }}</description>
+      <author>{{ post.author | escape }}</author>
+      <dc:creator>{{ post.author | escape }}</dc:creator>
+    </item>
+    {% endfor %}
+  </channel>
+</rss>

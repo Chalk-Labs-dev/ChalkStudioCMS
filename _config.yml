@@ -1,0 +1,60 @@
+# ==============================================================================
+# ChalkStudio CMS Configuration (_config.yml)
+# Single source of truth for publication metadata, adapters, and plugins.
+# ==============================================================================
+
+# Site Identity & Meta
+title: "The Chalkboard"
+tagline: "Dispatches, Deep Dives & Engineering Field Notes"
+url: "https://chalkboard.usechalkos.com"
+description: "Edge-native publication platform and CMS"
+
+# Storage Configuration
+storage:
+  provider: "r2" # Options: "r2" | "fs" | "s3"
+  # Options for "r2":
+  binding: "BUCKET"
+  # Options for "fs" (local dev / self-hosted):
+  # directory: "./content"
+  # Options for "s3":
+  # bucket: "${S3_BUCKET_NAME}"
+  # region: "${AWS_REGION:-us-east-1}"
+  # endpoint: "${S3_ENDPOINT}"
+  # access_key_id: "${AWS_ACCESS_KEY_ID}"
+  # secret_access_key: "${AWS_SECRET_ACCESS_KEY}"
+
+# Caching Configuration
+cache:
+  provider: "cloudflare" # Options: "cloudflare" | "memory" | "none"
+  ttl: 3600
+  s_maxage: 604800
+  stale_while_revalidate: 86400
+
+# Authentication & Admin Access
+auth:
+  provider: "cloudflare_access" # Options: "cloudflare_access" | "local" | "bearer"
+  # Options for "local" (used during chalkstudio dev):
+  default_user:
+    email: "editor@chalkstudio.local"
+    name: "Local Editor"
+  # Options for "bearer":
+  # token: "${CHALKSTUDIO_API_TOKEN}"
+
+# Comments & Discussions
+comments:
+  disqus:
+    shortname: "thechalkboard"
+  echothread:
+    shortname: "thechalkboard"
+    api_key: "${ECHOTHREAD_API_KEY}"
+
+# Git Backup & Mirroring (Optional background task)
+git_mirror:
+  enabled: true
+  repo: "Chalk-Labs-dev/chalkboard-archive"
+  token: "${GITHUB_TOKEN}"
+
+# Pagination & Feed Limits
+pagination:
+  home_feed_limit: 6
+  archive_page_limit: 20

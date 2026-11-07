@@ -1,0 +1,59 @@
+{% assign author_display_name = author.name | default: author.username | default: "Isaac" %}
+{% if author.initials and author.initials != "" %}
+  {% assign initials = author.initials %}
+{% else %}
+  {% assign name_parts = author_display_name | split: " " %}
+  {% if name_parts.size > 1 %}
+    {% assign p0 = name_parts[0] | slice: 0, 1 | upcase %}
+    {% assign p1 = name_parts[1] | slice: 0, 1 | upcase %}
+    {% assign initials = p0 | append: p1 %}
+  {% else %}
+    {% assign initials = author_display_name | slice: 0, 2 | upcase %}
+  {% endif %}
+{% endif %}
+
+<div class="author-card {% if extended %}author-card-hero{% endif %}" style="display: flex; gap: {% if extended %}24px{% else %}16px{% endif %}; align-items: center; padding: {% if extended %}36px{% else %}24px{% endif %}; background: var(--cb-surface); border: 2px solid var(--cb-border); margin: 32px 0; color: var(--cb-text-primary);">
+  <div class="author-avatar-wrapper" style="position: relative; flex-shrink: 0; width: {% if extended %}72px{% else %}56px{% endif %}; height: {% if extended %}72px{% else %}56px{% endif %};">
+    {% if author.avatar and author.avatar != "" %}
+      <img src="{{ author.avatar }}" alt="{{ author_display_name }}" class="author-avatar" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" style="width: 100%; height: 100%; border: 2px solid var(--cb-border); object-fit: cover; display: block;">
+      <div class="author-avatar-fallback" style="display: none; width: 100%; height: 100%; background: var(--cb-purple-primary, #6C29B9); color: #FFFFFF; align-items: center; justify-content: center; font-weight: 800; font-family: var(--font-display, 'Inter', sans-serif); font-size: {% if extended %}24px{% else %}18px{% endif %}; border: 2px solid var(--cb-purple-primary, #6C29B9); box-sizing: border-box;">
+        {{ initials }}
+      </div>
+    {% else %}
+      <div class="author-avatar-fallback" style="display: flex; width: 100%; height: 100%; background: var(--cb-purple-primary, #6C29B9); color: #FFFFFF; align-items: center; justify-content: center; font-weight: 800; font-family: var(--font-display, 'Inter', sans-serif); font-size: {% if extended %}24px{% else %}18px{% endif %}; border: 2px solid var(--cb-purple-primary, #6C29B9); box-sizing: border-box;">
+        {{ initials }}
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="author-info" style="display: flex; flex-direction: column; gap: 4px;">
+    <div class="author-name-row" style="display: flex; align-items: baseline; gap: 8px;">
+      {% if extended %}
+      <h1 class="author-name" style="font-size: 24px; font-weight: 800; margin: 0;">
+        <a href="/authors/{{ author.username | default: author.name | downcase | url_encode }}" style="color: var(--cb-text-primary); text-decoration: none;">{{ author.name | default: author.username }}</a>
+      </h1>
+      {% else %}
+      <h3 class="author-name" style="font-size: 18px; font-weight: 800; margin: 0;">
+        <a href="/authors/{{ author.username | default: author.name | downcase | url_encode }}" style="color: var(--cb-text-primary); text-decoration: none;">{{ author.name | default: author.username }}</a>
+      </h3>
+      {% endif %}
+      {% if author.role %}
+        <span class="author-role" style="font-size: 12px; color: var(--cb-purple-primary, #6C29B9); font-weight: 700;">{{ author.role }}</span>
+      {% endif %}
+    </div>
+    {% if author.bio %}
+      <p class="author-bio" style="font-size: {% if extended %}16px{% else %}14px{% endif %}; color: var(--cb-text-secondary, #5C4A6C); margin: 0;">{{ author.bio }}</p>
+    {% endif %}
+    <div class="author-social" style="display: flex; gap: 12px; font-size: 12px; font-weight: 700; color: var(--cb-purple-primary, #6C29B9); margin-top: 4px;">
+      {% if author.twitter %}
+        <a href="https://twitter.com/{{ author.twitter }}" target="_blank" rel="noopener" style="color: var(--cb-purple-primary, #6C29B9);">Twitter</a>
+      {% endif %}
+      {% if author.github %}
+        <a href="https://github.com/{{ author.github }}" target="_blank" rel="noopener" style="color: var(--cb-purple-primary, #6C29B9);">GitHub</a>
+      {% endif %}
+      {% if author.email %}
+        <a href="mailto:{{ author.email }}" style="color: var(--cb-purple-primary, #6C29B9);">Email</a>
+      {% endif %}
+    </div>
+  </div>
+</div>

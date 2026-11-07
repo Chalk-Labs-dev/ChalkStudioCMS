@@ -1,0 +1,11 @@
+{% if is_button %}
+  <button type="button" class="app-tab-btn {{ extra_class }}" id="{{ id }}" onclick="{{ onclick_fn }}" aria-label="{{ label }}">
+    {{ icon_svg }}
+    <span>{{ label }}</span>
+  </button>
+{% else %}
+  <a href="{{ url }}" class="app-tab-btn {{ extra_class }} {% if active %}active{% endif %}" id="{{ id }}">
+    {{ icon_svg }}
+    <span>{{ label }}</span>
+  </a>
+{% endif %}

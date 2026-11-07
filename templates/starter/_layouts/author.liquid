@@ -1,0 +1,20 @@
+{% layout "_layouts/default.liquid" %}
+
+<main class="cb-container author-profile-container" style="padding-top: 32px;">
+  <header class="author-header">
+    {% render "_includes/author-card.liquid", author: author, extended: true %}
+  </header>
+
+  {% if author_content and author_content != "" %}
+    <section class="author-bio-extended cb-reading-measure" style="margin: 24px auto 48px; font-size: 16px; line-height: 1.6;">
+      {{ author_content }}
+    </section>
+  {% endif %}
+
+  <section class="author-posts-section">
+    <div class="section-header-row">
+      <h2 class="section-h2">Articles by {{ author.name | default: author.username }}</h2>
+    </div>
+    {% render "_includes/feed.liquid", posts: posts %}
+  </section>
+</main>

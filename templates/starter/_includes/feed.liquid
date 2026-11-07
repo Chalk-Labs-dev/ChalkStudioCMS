@@ -1,0 +1,14 @@
+<div class="feed-grid-desktop cb-feed cb-feed-desktop">
+  {% for post in posts %}
+    {% render "_includes/post-card-desktop.liquid", post: post %}
+  {% else %}
+    <p style="color: var(--cb-text-muted, #5C4A6C); font-size: 16px; padding: 32px 0;">No stories found in this section.</p>
+  {% endfor %}
+</div>
+{% if posts and posts.size > 0 %}
+<div class="feed-list-mobile cb-feed cb-feed-mobile">
+  {% for post in posts %}
+    {% render "_includes/post-card-mobile.liquid", post: post %}
+  {% endfor %}
+</div>
+{% endif %}

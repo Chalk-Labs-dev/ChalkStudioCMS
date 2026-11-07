@@ -1,0 +1,38 @@
+<article class="mobile-dispatch-card cb-card cb-card-mobile {{ post.thumb_style | default: 'thumb-bg-1' }}">
+  <a href="{% if post.permalink %}{{ post.permalink }}{% else %}/posts/{{ post.slug }}{% endif %}" class="mobile-card-thumb {{ post.thumb_style | default: 'thumb-bg-1' }}" aria-label="{{ post.title }}" style="display: flex; text-decoration: none; color: inherit;">
+    {% if post.og_image %}
+      <img src="{{ post.og_image }}" alt="{{ post.title }}" style="width: 100%; height: 100%; object-fit: cover;">
+    {% else %}
+      <svg fill="none" viewBox="0 0 100 100" style="width: 34px; height: 34px;">
+        <rect height="60" stroke="white" stroke-width="8" width="60" x="20" y="20"></rect>
+        <rect fill="white" height="24" width="24" x="38" y="38"></rect>
+      </svg>
+    {% endif %}
+  </a>
+  <div class="mobile-card-body">
+    {% if post.kicker %}
+      <span class="mobile-card-kicker kicker kicker-purple">{{ post.kicker }}</span>
+    {% endif %}
+    <h3 class="mobile-card-title card-title">
+      <a href="{% if post.permalink %}{{ post.permalink }}{% else %}/posts/{{ post.slug }}{% endif %}">{{ post.title }}</a>
+    </h3>
+    <div class="mobile-card-meta card-meta" style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+      <a href="/authors/{{ post.author | downcase | url_encode }}" class="author-avatar-link" style="display: flex; align-items: center; text-decoration: none;" aria-label="Author profile: {{ post.author }}">
+        {% if post.author_avatar and post.author_avatar != "" %}
+          <img src="{{ post.author_avatar }}" alt="{{ post.author }}" class="card-author-avatar" style="width: 18px; height: 18px; border-radius: 4px; object-fit: cover; border: 1px solid var(--cb-border, #D8CDE5);">
+        {% else %}
+          {% assign initials = post.author_initials | default: post.author | slice: 0, 2 | upcase %}
+          <div class="card-author-avatar-default" style="width: 18px; height: 18px; border-radius: 4px; background: var(--cb-purple-primary, #6C29B9); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 800; font-family: var(--font-display, 'Inter', sans-serif); letter-spacing: 0.5px; border: 1px solid var(--cb-purple-primary, #6C29B9); flex-shrink: 0;">
+            {{ initials }}
+          </div>
+        {% endif %}
+      </a>
+      <span><a href="/authors/{{ post.author | downcase | url_encode }}">{{ post.author }}</a></span>
+      {% if post.uploaded_at %}
+        <span>•</span>
+        <time datetime="{{ post.uploaded_at }}">{{ post.uploaded_at | date: "%b %d" }}</time>
+      {% endif %}
+    </div>
+  </div>
+  <a href="{% if post.permalink %}{{ post.permalink }}{% else %}/posts/{{ post.slug }}{% endif %}" class="mobile-card-arrow" aria-label="Read {{ post.title }}">➔</a>
+</article>

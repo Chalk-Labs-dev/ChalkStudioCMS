@@ -1,0 +1,27 @@
+<!-- =========================================================================
+     FIXED NATIVE MOBILE APP NAVIGATION BAR (Screens < 768px only)
+     ========================================================================= -->
+<nav aria-label="Mobile Navigation" class="cb-mobile-appbar mobile-bottom-appbar" style="position: fixed; bottom: 0; left: 0; right: 0; height: calc(76px + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--cb-bottom-nav-bg, #FFFFFF); border-top: 2px solid var(--cb-border, #D8CDE5); z-index: 999; justify-content: space-around; align-items: center;">
+  {% capture home_svg %}
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="22" height="22">
+      <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke-linecap="square" stroke-linejoin="miter"></path>
+      <polyline points="9 22 9 12 15 12 15 22"></polyline>
+    </svg>
+  {% endcapture %}
+  {% render "_includes/mobile-tab.liquid", id: "tab-home", label: "Home", url: "/", icon_svg: home_svg, is_button: false, active: true %}
+
+  {% capture stories_svg %}
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="22" height="22">
+      <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" stroke-linecap="square" stroke-linejoin="miter"></path>
+    </svg>
+  {% endcapture %}
+  {% render "_includes/mobile-tab.liquid", id: "tab-stories", label: "Stories", url: "/stories", icon_svg: stories_svg, is_button: false, active: false %}
+
+  {% capture settings_svg %}
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="22" height="22">
+      <circle cx="12" cy="12" r="3"></circle>
+      <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"></path>
+    </svg>
+  {% endcapture %}
+  {% render "_includes/mobile-tab.liquid", id: "tab-settings", label: "Settings", is_button: true, onclick_fn: "window.openSettingsModal()", icon_svg: settings_svg %}
+</nav>

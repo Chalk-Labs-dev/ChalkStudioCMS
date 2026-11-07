@@ -1,0 +1,2 @@
+# Cloudflare Worker Secrets (Local Development)
+GITHUB_TOKEN=ghp_example_secret_token_for_chalkboard

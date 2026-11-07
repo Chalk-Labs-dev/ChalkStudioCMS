@@ -1,0 +1,29 @@
+{% layout "_layouts/default.liquid" %}
+
+<main class="cb-container" id="view-feed">
+  {% if featured_post %}
+    <section class="hero-section">
+      {% render "_includes/hero-card.liquid", post: featured_post %}
+    </section>
+  {% endif %}
+
+  <section class="feed-section">
+    <div class="section-header-row">
+      <div>
+        <span class="kicker kicker-purple">{{ feed_kicker | default: "CURATED EXPLAINERS" }}</span>
+        <h2 class="section-h2">{{ feed_title | default: "Latest Dispatches" }}</h2>
+      </div>
+      <a href="/stories" class="view-switcher-btn desktop-only-action">
+        View All Dispatches ➔
+      </a>
+    </div>
+
+    {% render "_includes/feed.liquid", posts: feed_posts %}
+
+    <div style="text-align: center; margin-top: 36px;">
+      <a href="/stories" class="pill-badge pill-purple" style="padding: 10px 24px; font-size: 14px;">
+        More Dispatches & Deep Dives ➔
+      </a>
+    </div>
+  </section>
+</main>

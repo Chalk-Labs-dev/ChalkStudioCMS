@@ -1,0 +1,10 @@
+node_modules/
+.wrangler/
+dist/
+.dev.vars
+.system_generated/
+*.log
+.tmp*
+wrangler.jsonc
+wrangler.toml
+worker-configuration.d.ts

@@ -1,0 +1,55 @@
+<article class="hero-card slate-card {{ post.thumb_style | default: 'thumb-bg-1' }}">
+  <div class="hero-card-grid featured-article-grid">
+    <a href="{% if post.permalink %}{{ post.permalink }}{% else %}/posts/{{ post.slug }}{% endif %}" class="hero-visual hero-visual-card" aria-label="{{ post.title }}" style="display: flex; text-decoration: none; color: inherit;">
+      <span class="pill-badge pill-red hero-badge-overlay" style="position: absolute; top: 16px; left: 16px; z-index: 2;">FEATURED</span>
+      {% if post.og_image %}
+        <img src="{{ post.og_image }}" alt="{{ post.title }}" style="width: 100%; height: 100%; object-fit: cover;">
+      {% else %}
+        <div style="font-family: var(--font-display, 'Inter', sans-serif); font-size: 44px; font-weight: 900; color: white; opacity: 0.35;">
+          CHALK
+        </div>
+      {% endif %}
+    </a>
+    <div class="hero-content hero-copy-block">
+      {% if post.kicker %}
+        <span class="kicker kicker-red">{{ post.kicker }}</span>
+      {% else %}
+        <span class="kicker kicker-red">FEATURED DISPATCH</span>
+      {% endif %}
+      <h1 class="hero-h1 hero-title">
+        <a href="{% if post.permalink %}{{ post.permalink }}{% else %}/posts/{{ post.slug }}{% endif %}">{{ post.title }}</a>
+      </h1>
+      {% if post.excerpt %}
+        <p class="story-deck hero-excerpt">
+          {{ post.excerpt }}
+        </p>
+      {% endif %}
+      <div class="byline-meta-row hero-meta" style="display: flex; align-items: center; gap: 10px;">
+        <a href="/authors/{{ post.author | downcase | url_encode }}" class="author-avatar-link" style="display: flex; align-items: center; text-decoration: none;" aria-label="Author profile: {{ post.author }}">
+          {% if post.author_avatar and post.author_avatar != "" %}
+            <img src="{{ post.author_avatar }}" alt="{{ post.author }}" class="card-author-avatar" style="width: 28px; height: 28px; border-radius: 4px; object-fit: cover; border: 1.5px solid var(--cb-border, #D8CDE5);">
+          {% else %}
+            {% assign initials = post.author_initials | default: post.author | slice: 0, 2 | upcase %}
+            <div class="card-author-avatar-default" style="width: 28px; height: 28px; border-radius: 4px; background: var(--cb-purple-primary, #6C29B9); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; font-family: var(--font-display, 'Inter', sans-serif); letter-spacing: 0.5px; border: 1.5px solid var(--cb-purple-primary, #6C29B9); flex-shrink: 0;">
+              {{ initials }}
+            </div>
+          {% endif %}
+        </a>
+        <span style="font-weight: 700; color: var(--cb-text-primary);">
+          <a href="/authors/{{ post.author | downcase | url_encode }}">{{ post.author }}</a>
+        </span>
+        {% if post.uploaded_at %}
+          <span>•</span>
+          <time datetime="{{ post.uploaded_at }}">{{ post.uploaded_at | date: "%B %d, %Y" }}</time>
+        {% endif %}
+      </div>
+      {% if post.tags and post.tags.size > 0 %}
+        <div class="pill-cloud hero-tags" style="margin-top: 6px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; max-width: 100%;">
+          {% for tag in post.tags %}
+            <a href="/tags/{{ tag | downcase | url_encode }}" class="pill-badge pill-purple">#{{ tag | upcase }}</a>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</article>

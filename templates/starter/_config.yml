@@ -1,0 +1,26 @@
+# ==============================================================================
+# ChalkStudio CMS Configuration (_config.yml)
+# ==============================================================================
+
+title: "My ChalkStudio Publication"
+tagline: "Dispatches, Deep Dives & Engineering Field Notes"
+url: "http://localhost:8787"
+description: "Ultra-lightweight, edge-portable publication engine and CMS"
+
+storage:
+  provider: "fs"
+  directory: "./content"
+
+cache:
+  provider: "memory"
+  ttl: 3600
+
+auth:
+  provider: "local"
+  default_user:
+    email: "editor@chalkstudio.local"
+    name: "Publication Editor"
+
+pagination:
+  home_feed_limit: 6
+  archive_page_limit: 20

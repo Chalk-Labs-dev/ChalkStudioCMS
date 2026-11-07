@@ -1,0 +1,6 @@
+/* ChalkStudio Publication Stylesheet */
+:root {
+  --cb-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --cb-font-serif: "Newsreader", Georgia, Cambria, "Times New Roman", Times, serif;
+  --cb-font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+}

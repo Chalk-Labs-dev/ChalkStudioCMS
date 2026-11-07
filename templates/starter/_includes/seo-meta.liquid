@@ -1,0 +1,12 @@
+<title>{{ meta_title | default: page_title | default: post.title | default: site.title | escape }}</title>
+<meta name="description" content="{{ meta_description | default: excerpt | default: post.excerpt | default: site.description | default: 'The Chalkboard Edge Publication' | escape }}">
+<link rel="canonical" href="{{ canonical_url | default: site.url }}">
+<meta property="og:site_name" content="{{ site.title | default: 'The Chalkboard' | escape }}">
+<meta property="og:title" content="{{ meta_title | default: page_title | default: post.title | default: site.title | escape }}">
+<meta property="og:description" content="{{ meta_description | default: excerpt | default: post.excerpt | default: site.description | default: 'The Chalkboard Edge Publication' | escape }}">
+<meta property="og:url" content="{{ canonical_url | default: site.url }}">
+<meta property="og:type" content="{{ og_type | default: 'website' }}">
+{% if og_image or post.og_image %}
+<meta property="og:image" content="{{ og_image | default: post.og_image }}">
+{% endif %}
+<link rel="alternate" type="application/rss+xml" title="{{ site.title | default: 'The Chalkboard' | escape }}" href="/feed.xml">

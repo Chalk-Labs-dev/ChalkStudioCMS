@@ -1,0 +1,44 @@
+<article class="cb-card cb-card-desktop feed-card {{ post.thumb_style | default: 'thumb-bg-1' }}">
+  <a href="{% if post.permalink %}{{ post.permalink }}{% else %}/posts/{{ post.slug }}{% endif %}" class="feed-card-thumb card-visual {{ post.thumb_style | default: 'thumb-bg-1' }}" aria-label="{{ post.title }}" style="display: flex; text-decoration: none; color: inherit;">
+    {% if post.og_image %}
+      <img src="{{ post.og_image }}" alt="{{ post.title }}" style="width: 100%; height: 100%; object-fit: cover;">
+    {% else %}
+      <span style="font-family: var(--font-display, 'Inter', sans-serif); font-weight: 900; font-size: 28px; color: white; opacity: 0.35;">
+        CHALK
+      </span>
+    {% endif %}
+  </a>
+  <div class="feed-card-content card-body">
+    {% if post.kicker %}
+      <span class="kicker kicker-purple" style="font-size: 11px;">{{ post.kicker }}</span>
+    {% endif %}
+    <h3 class="feed-card-title card-title">
+      <a href="{% if post.permalink %}{{ post.permalink }}{% else %}/posts/{{ post.slug }}{% endif %}">{{ post.title }}</a>
+    </h3>
+    {% if post.excerpt %}
+      <p class="feed-card-excerpt card-excerpt">
+        {{ post.excerpt }}
+      </p>
+    {% endif %}
+    <div class="feed-card-footer card-footer" style="display: flex; align-items: center; justify-content: space-between;">
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <a href="/authors/{{ post.author | downcase | url_encode }}" class="author-avatar-link" style="display: flex; align-items: center; text-decoration: none;" aria-label="Author profile: {{ post.author }}">
+          {% if post.author_avatar and post.author_avatar != "" %}
+            <img src="{{ post.author_avatar }}" alt="{{ post.author }}" class="card-author-avatar" style="width: 24px; height: 24px; border-radius: 4px; object-fit: cover; border: 1.5px solid var(--cb-border, #D8CDE5);">
+          {% else %}
+            {% assign initials = post.author_initials | default: post.author | slice: 0, 2 | upcase %}
+            <div class="card-author-avatar-default" style="width: 24px; height: 24px; border-radius: 4px; background: var(--cb-purple-primary, #6C29B9); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; font-family: var(--font-display, 'Inter', sans-serif); letter-spacing: 0.5px; border: 1.5px solid var(--cb-purple-primary, #6C29B9); flex-shrink: 0;">
+              {{ initials }}
+            </div>
+          {% endif %}
+        </a>
+        <span style="font-weight: 700; color: var(--cb-text-primary);">
+          <a href="/authors/{{ post.author | downcase | url_encode }}">{{ post.author }}</a>
+        </span>
+      </div>
+      {% if post.uploaded_at %}
+        <time datetime="{{ post.uploaded_at }}">{{ post.uploaded_at | date: "%b %d, %Y" }}</time>
+      {% endif %}
+    </div>
+  </div>
+</article>

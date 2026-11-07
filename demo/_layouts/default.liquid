@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  {% render "_includes/head.liquid", site: site, page_title: page_title, canonical_url: canonical_url %}
+  {% render "_includes/seo-meta.liquid", site: site, title: page_title, canonical_url: canonical_url, og_image: og_image, excerpt: excerpt, post: post %}
+</head>
+<body>
+  {% render "_includes/nav.liquid", site: site, canonical_url: canonical_url %}
+  <div class="cb-page-main">
+    {% block %}{{ content }}{% endblock %}
+  </div>
+  {% render "_includes/mobile-appbar.liquid", canonical_url: canonical_url %}
+  {% render "_includes/settings-modal.liquid" %}
+  {% render "_includes/footer.liquid", site: site %}
+</body>
+</html>

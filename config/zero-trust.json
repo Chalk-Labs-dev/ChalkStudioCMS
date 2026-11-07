@@ -1,0 +1,77 @@
+{
+  "$schema": "https://developers.cloudflare.com/cloudflare-one/api-schemas/access-application.json",
+  "application": {
+    "name": "The Chalkboard Production Studio & Editorial APIs",
+    "domain": "chalkboard.usechalkos.com",
+    "path_rules": [
+      {
+        "path": "/admin*",
+        "description": "Administrative CMS Production Studio SPA Shell"
+      },
+      {
+        "path": "/api/*",
+        "description": "Editorial REST APIs (Posts, Notes, Authors, Media, OCC)"
+      }
+    ],
+    "type": "self_hosted",
+    "session_duration": "24h",
+    "auto_redirect_to_identity": false,
+    "enable_binding_cookie": true,
+    "http_only_cookie_attribute": true,
+    "same_site_cookie_attribute": "lax",
+    "policies": [
+      {
+        "name": "Chalkboard Editorial Staff Access",
+        "decision": "allow",
+        "include": [
+          {
+            "email_domain": {
+              "domain": "usechalkos.com"
+            }
+          },
+          {
+            "email": {
+              "email": "isaac@usechalkos.com"
+            }
+          },
+          {
+            "email": {
+              "email": "samuel@usechalkos.com"
+            }
+          }
+        ],
+        "require": [
+          {
+            "auth_method": {
+              "auth_method": "otp"
+            }
+          }
+        ]
+      }
+    ],
+    "headers": {
+      "jwt_assertion_header": "Cf-Access-Jwt-Assertion",
+      "user_identity_header": "Cf-Access-Authenticated-User-Email"
+    },
+    "cors_headers": {
+      "allowed_origins": [
+        "https://chalkboard.usechalkos.com",
+        "http://localhost:8787"
+      ],
+      "allowed_methods": [
+        "GET",
+        "POST",
+        "PUT",
+        "DELETE",
+        "OPTIONS"
+      ],
+      "allowed_headers": [
+        "Content-Type",
+        "Authorization",
+        "Cf-Access-Jwt-Assertion",
+        "Cf-Access-Authenticated-User-Email"
+      ],
+      "allow_credentials": true
+    }
+  }
+}

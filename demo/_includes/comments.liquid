@@ -1,0 +1,5 @@
+{% if site.echothread_api_key and site.echothread_shortname %}
+  {% render "_includes/echothread.liquid", post: post, site: site %}
+{% elsif site.disqus_shortname %}
+  {% render "_includes/disqus.liquid", post: post, site: site %}
+{% endif %}

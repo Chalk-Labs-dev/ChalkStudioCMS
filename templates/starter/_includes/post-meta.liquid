@@ -1,0 +1,39 @@
+<div class="post-meta" style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 16px 0; font-size: 14px; color: #8C7B9C;">
+  <a href="/authors/{{ author.username | default: post.author | downcase | url_encode }}" class="author-avatar-link" style="display: flex; align-items: center; text-decoration: none;" aria-label="Author profile: {{ author.name | default: post.author }}">
+    {% if author.avatar and author.avatar != "" %}
+      <img src="{{ author.avatar }}" alt="{{ author.name | default: post.author }}" class="card-author-avatar" style="width: 24px; height: 24px; border-radius: 4px; object-fit: cover; border: 1.5px solid var(--cb-border, #D8CDE5);">
+    {% elsif post.author_avatar and post.author_avatar != "" %}
+      <img src="{{ post.author_avatar }}" alt="{{ author.name | default: post.author }}" class="card-author-avatar" style="width: 24px; height: 24px; border-radius: 4px; object-fit: cover; border: 1.5px solid var(--cb-border, #D8CDE5);">
+    {% else %}
+      {% assign initials = post.author_initials | default: author.name | default: post.author | slice: 0, 2 | upcase %}
+      <div class="card-author-avatar-default" style="width: 24px; height: 24px; border-radius: 4px; background: var(--cb-purple-primary, #6C29B9); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; font-family: var(--font-display, 'Inter', sans-serif); letter-spacing: 0.5px; border: 1.5px solid var(--cb-purple-primary, #6C29B9); flex-shrink: 0;">
+        {{ initials }}
+      </div>
+    {% endif %}
+  </a>
+  <span class="meta-author" style="font-weight: 700; color: var(--cb-text, #160825);">
+    <a href="/authors/{{ author.username | default: post.author | downcase | url_encode }}">{{ author.name | default: post.author }}</a>
+  </span>
+
+  {% if post.uploaded_at %}
+    <span class="meta-sep">•</span>
+    <time class="meta-date" datetime="{{ post.uploaded_at }}">
+      {{ post.uploaded_at | date: "%B %d, %Y" }}
+    </time>
+  {% endif %}
+
+  {% if post.updated_at and post.updated_at != post.uploaded_at %}
+    <span class="meta-sep">•</span>
+    <span class="meta-updated" title="Updated timestamp">
+      Updated: {{ post.updated_at | date: "%b %d, %Y" }}
+    </span>
+  {% endif %}
+
+  {% if post.tags and post.tags.size > 0 %}
+    <div class="pill-cloud meta-tags" style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; max-width: 100%;">
+      {% for tag in post.tags %}
+        <a href="/tags/{{ tag | downcase | url_encode }}" class="pill-badge pill-light">#{{ tag | upcase }}</a>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>

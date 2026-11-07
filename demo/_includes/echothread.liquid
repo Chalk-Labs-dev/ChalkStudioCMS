@@ -1,0 +1,14 @@
+{% if site.echothread_shortname and site.echothread_api_key %}
+<div id="echothread-container" class="echothread-wrapper" style="margin-top: 48px; padding-top: 32px; border-top: 2px solid var(--cb-border, #D8CDE5);">
+  <div
+    id="echothread"
+    data-shortname="{{ site.echothread_shortname }}"
+    data-api-key="{{ site.echothread_api_key }}"
+    data-lang="en"
+    data-theme="#f8fafc"
+    data-accent-color="#6c29b9"
+    data-auth-button-style="icons"
+  ></div>
+  <script src="https://cdn.echothread.io/widget.js" async></script>
+</div>
+{% endif %}
