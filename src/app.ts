@@ -35,6 +35,7 @@ import {
   renderTemplate,
   renderInlineLiquid,
   markdownToHtml,
+  estimateReadingTime,
   TemplateResolver,
   MemoryTemplateResolver,
   FsTemplateResolver,
@@ -573,6 +574,153 @@ export function createChalkStudioApp(options?: ChalkStudioAppOptions) {
     );
   });
 
+  // Live site-styled preview endpoint using the active site's real Liquid layout & stylesheets
+  app.post('/api/preview', async (c) => {
+    const storage = getStorageFromContext(c, configuredStorage);
+    const reqConfig = c.get('config') || config;
+    const activeTemplates = c.get('templates') || configuredTemplates;
+    const activeResolver = activeTemplates || defaultTemplateResolver;
+
+    let body: any = {};
+    try {
+      body = await c.req.json();
+    } catch {
+      return c.json({ error: 'Invalid JSON payload' }, 400);
+    }
+
+    const rawContent = typeof body.content === 'string' ? body.content : '';
+    const fm: Record<string, any> =
+      body.frontmatter && typeof body.frontmatter === 'object' ? { ...body.frontmatter } : {};
+    const collection = (typeof body.collection === 'string' && body.collection.trim()) || fm.collection || 'posts';
+    const slug = (typeof body.slug === 'string' && body.slug.trim()) || fm.slug || 'untitled';
+
+    const overrides = storage ? await getPermalinkOverrides(storage) : {};
+    const effective = getEffectiveCollections(reqConfig, overrides);
+    const colConfig = effective[collection] || effective[collection.split('/')[0]];
+    const permalink = resolveDocumentPermalink(collection, slug, fm, colConfig);
+
+    const rawAuthor = (fm.author || 'Isaac').trim();
+    const authorObj = storage ? await findAuthor(storage, rawAuthor) : null;
+    const author = authorObj
+      ? authorObj.frontmatter
+      : {
+          name: rawAuthor,
+          username: rawAuthor.toLowerCase().replace(/\s+/g, '-'),
+          role: 'Contributor',
+        };
+
+    const site: Record<string, any> = getSiteMeta(c.env, reqConfig);
+    const rawLayout = (fm.layout || colConfig?.layout || 'post').trim();
+    const layoutName = rawLayout === 'posts' ? 'post' : rawLayout;
+    const candidatePath = `_layouts/${layoutName}.liquid`;
+    const hasCustomLayout =
+      (await activeResolver.hasTemplate(candidatePath)) ||
+      lookupTemplate(candidatePath) !== undefined;
+    const templatePath = hasCustomLayout ? candidatePath : '_layouts/post.liquid';
+
+    const leafName = fm.name || slug.split('/').pop() || slug;
+    const enrichedPostFm = {
+      ...fm,
+      title: fm.title || 'Untitled Post',
+      slug,
+      collection,
+      layout: layoutName,
+      name: leafName,
+      url: permalink,
+      permalink,
+      reading_time: estimateReadingTime(rawContent),
+      uploaded_at: fm.uploaded_at || new Date().toISOString(),
+      updated_at: fm.updated_at || new Date().toISOString(),
+    };
+
+    if (storage && (rawContent.includes('{%') || rawContent.includes('{{') || hasCustomLayout)) {
+      const allLiveDocs: any[] = [];
+      const rootCols = Array.from(
+        new Set(['posts', ...Object.keys(effective).map((k) => k.split('/')[0])])
+      );
+      for (const rc of rootCols) {
+        if (!isValidCollection(rc, reqConfig)) continue;
+        const rawList =
+          rc === 'posts' ? await listPosts(storage) : await listCollectionItems(storage, rc);
+        const liveItems = getSortedLivePosts(rawList).map((doc) => {
+          const dSlug = doc.frontmatter.slug || '';
+          let dCol = rc;
+          let dRel = dSlug;
+          let dCfg = effective[rc];
+          if (dSlug.includes('/')) {
+            const parts = dSlug.split('/');
+            for (let len = parts.length - 1; len >= 1; len--) {
+              const cand = `${rc}/${parts.slice(0, len).join('/')}`;
+              if (effective[cand]) {
+                dCol = cand;
+                dRel = parts.slice(len).join('/');
+                dCfg = effective[cand];
+                break;
+              }
+            }
+          }
+          const dUrl = resolveDocumentPermalink(dCol, dRel, doc.frontmatter, dCfg);
+          const dName = doc.frontmatter.name || dSlug.split('/').pop() || dSlug;
+          return {
+            ...doc.frontmatter,
+            name: dName,
+            url: dUrl,
+            permalink: dUrl,
+            collection: dCol,
+            content: doc.content,
+          };
+        });
+        site[rc] = liveItems;
+        allLiveDocs.push(...liveItems);
+      }
+      site.posts = allLiveDocs;
+    }
+
+    try {
+      const renderedMarkdown = await renderInlineLiquid(
+        rawContent,
+        {
+          site,
+          page: enrichedPostFm,
+          post: enrichedPostFm,
+          item: enrichedPostFm,
+          author,
+        },
+        activeTemplates
+      );
+      const parsedContentHtml = markdownToHtml(renderedMarkdown);
+
+      let html = await renderTemplate(
+        templatePath,
+        {
+          site,
+          page: enrichedPostFm,
+          post: enrichedPostFm,
+          item: enrichedPostFm,
+          content: parsedContentHtml,
+          author,
+          page_title: `${enrichedPostFm.title} | ${site.title}`,
+          canonical_url: `${site.url}${permalink}`,
+          og_image: fm.og_image,
+          excerpt: fm.excerpt,
+        },
+        activeTemplates
+      );
+
+      // Ensure relative asset URLs resolve cleanly inside an iframe srcdoc
+      if (!/<base\s/i.test(html) && /<head[^>]*>/i.test(html)) {
+        html = html.replace(/<head([^>]*)>/i, '<head$1><base href="/">');
+      }
+
+      return c.json({ html, layout: templatePath }, 200);
+    } catch (error: any) {
+      return c.json(
+        { error: `Preview render failed: ${error?.message || 'Unknown error'}`, layout: templatePath },
+        500
+      );
+    }
+  });
+
   // Smoke test & health verification endpoint (Gate 1)
   app.get('/health', async (c) => {
     const storage = getStorageFromContext(c, configuredStorage);
@@ -1016,10 +1164,29 @@ export function createChalkStudioApp(options?: ChalkStudioAppOptions) {
   app.on(['GET', 'HEAD'], '/cdn/images/', (c) => c.text('Not Found', 404));
 
   // Brand Assets & Stylesheet delivery
-  const serveReaderCss = (c: any) => {
-    const head = bundledTemplates['_includes/head.liquid'] || '';
-    const m = head.match(/<style>([\s\S]*?)<\/style>/);
-    const css = m ? m[1].trim() : '';
+  const serveReaderCss = async (c: any) => {
+    const activeTemplates = c.get('templates') || configuredTemplates;
+    const chunks: string[] = [];
+    const extractStyles = (tpl?: string) => {
+      if (!tpl) return;
+      const matches = tpl.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi);
+      for (const m of matches) {
+        if (m[1]?.trim()) chunks.push(m[1].trim());
+      }
+    };
+
+    const headTpl =
+      (activeTemplates ? await activeTemplates.getTemplate('_includes/head.liquid') : undefined) ||
+      bundledTemplates['_includes/head.liquid'] ||
+      '';
+    extractStyles(headTpl);
+
+    if (activeTemplates) {
+      extractStyles(await activeTemplates.getTemplate('_layouts/default.liquid'));
+      extractStyles(await activeTemplates.getTemplate('_layouts/post.liquid'));
+    }
+
+    const css = chunks.join('\n\n');
     return c.text(css, 200, {
       'Content-Type': 'text/css; charset=utf-8',
       'Cache-Control': 'public, max-age=3600, s-maxage=86400',

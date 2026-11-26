@@ -247,8 +247,8 @@
     .cb-metric-val { font-size: 1.85rem; font-weight: 800; font-family: var(--font-display); line-height: 1.1; margin-top: 0.25rem; }
 
     .cb-card { background: var(--cb-surface); border: 1px solid var(--cb-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
-    .cb-table-card { background: var(--cb-surface); border: 1px solid var(--cb-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
-    .cb-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.825rem; }
+    .cb-table-card { background: var(--cb-surface); border: 1px solid var(--cb-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .cb-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.825rem; min-width: 560px; }
     .cb-table th { background: var(--cb-surface-elev); color: var(--cb-text-secondary); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.75rem 1rem; border-bottom: 1px solid var(--cb-border); }
     .cb-table td { padding: 0.85rem 1rem; border-bottom: 1px solid var(--cb-divider); }
     .cb-table tr:hover td { background: var(--cb-surface-elev); }
@@ -463,8 +463,28 @@
     }
     .first-save-action-card:hover { border-color: var(--cb-purple-primary); background: var(--cb-surface); box-shadow: var(--shadow-md); }
 
+    /* Site CSS Live Layout Iframe Preview */
+    .cb-site-css-wrap {
+      display: flex; flex-direction: column; flex: 1; min-height: 520px; width: 100%;
+      border: 1px solid var(--cb-border); border-radius: var(--radius-md); overflow: hidden;
+      background: #ffffff;
+    }
+    .cb-site-css-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+      padding: 0.35rem 0.65rem; background: var(--cb-surface-elev); border-bottom: 1px solid var(--cb-border);
+      font-size: 0.7rem; font-family: var(--font-mono); color: var(--cb-text-secondary);
+    }
+    .cb-site-css-iframe-host {
+      flex: 1; display: flex; justify-content: center; background: var(--cb-bg); overflow: auto;
+    }
+    #site-css-preview-iframe {
+      width: 100%; min-height: 520px; height: 100%; border: none; background: #ffffff;
+      transition: max-width 0.15s ease;
+    }
+
     /* Mobile Responsiveness & Off-Canvas Drawers */
     .mobile-menu-btn { display: none; }
+    .cb-mobile-editor-bar { display: none; }
     .cb-backdrop {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65);
       z-index: 85; backdrop-filter: blur(2px);
@@ -476,8 +496,10 @@
 
     @media (max-width: 768px) {
       .mobile-menu-btn { display: inline-flex; }
+      .desktop-only-btn { display: none !important; }
       .edge-rail { display: none !important; }
       .topbar-tagline { display: none; }
+      .cb-workspace-main { min-width: 0; overflow-x: hidden; }
 
       .cb-nav-sidebar {
         position: fixed; top: 0; left: 0; bottom: 0;
@@ -493,11 +515,16 @@
         width: 280px !important;
       }
 
+      .cb-editor-workspace-grid {
+        height: calc(100% - 48px - 52px);
+      }
+
       #pane-left {
-        position: fixed; top: 48px; left: 0; bottom: 0;
+        position: fixed; top: 48px; left: 0; bottom: 52px;
         width: 280px !important; min-width: 280px !important; max-width: 85vw !important;
         z-index: 92; transform: translateX(-100%);
         transition: transform 0.22s ease;
+        box-shadow: var(--shadow-modal);
       }
       #pane-left.mobile-open {
         transform: translateX(0) !important;
@@ -508,10 +535,11 @@
       }
 
       #pane-right {
-        position: fixed; top: 48px; right: 0; bottom: 0;
+        position: fixed; top: 48px; right: 0; bottom: 52px;
         width: 100% !important; min-width: 100% !important; max-width: 100vw !important;
         z-index: 92; transform: translateX(100%);
         transition: transform 0.22s ease;
+        border-left: none;
       }
       #pane-right.mobile-open {
         transform: translateX(0) !important;
@@ -524,14 +552,42 @@
         width: 100% !important; min-width: 100% !important;
       }
 
+      /* Mobile Bottom Editor Switcher Bar */
+      .cb-mobile-editor-bar {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        height: 52px;
+        flex-shrink: 0;
+        background: var(--cb-surface);
+        border-top: 2px solid var(--cb-border);
+        z-index: 96;
+        padding: 0 0.25rem;
+      }
+      .cb-mobile-tab-btn {
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 2px; border: none; background: transparent; color: var(--cb-text-secondary);
+        font-size: 0.675rem; font-weight: 700; cursor: pointer; padding: 0.25rem 0.2rem;
+        border-top: 2px solid transparent; transition: color 0.15s ease, border-color 0.15s ease;
+      }
+      .cb-mobile-tab-btn.active {
+        color: var(--cb-purple-light);
+        border-top-color: var(--cb-purple-primary);
+        background: rgba(124, 58, 237, 0.08);
+      }
+
       .cb-metrics-grid { grid-template-columns: 1fr; }
       .cb-diff-grid { grid-template-columns: 1fr; }
       .cb-view-container { padding: 0.85rem; }
       .cb-modal-card { width: calc(100% - 1.5rem); padding: 1.15rem; max-height: 90vh; overflow-y: auto; }
-      #editor-doc-breadcrumb { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      #editor-doc-breadcrumb { display: none; }
+      #editor-timeline-badge { display: none; }
 
       .cb-topbar { padding: 0 0.75rem; }
-      .cb-editor-nav { padding: 0 0.65rem; }
+      .cb-editor-nav { padding: 0 0.5rem; gap: 0.35rem; overflow: hidden; }
+      .cb-editor-nav > div { gap: 0.4rem !important; min-width: 0; }
+      .cb-dock-tabs { padding: 0 0.4rem; }
+      .cb-dock-tab { padding: 0.35rem 0.55rem; font-size: 0.725rem; }
+      .cb-dock-content { padding: 0.9rem; }
       .cb-fmt-bar {
         overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch;
         scrollbar-width: none; flex-wrap: nowrap; padding: 0 0.5rem;
@@ -539,15 +595,17 @@
       .cb-fmt-bar::-webkit-scrollbar { display: none; }
       .cb-gutter { min-width: 32px; padding: 0.75rem 0.25rem 2rem 0.25rem; font-size: 0.78rem; }
       .cb-textarea { padding: 0.75rem 0.65rem 2rem 0.65rem; font-size: 0.85rem; }
-      .cb-editor-footer { padding: 0 0.65rem; font-size: 0.68rem; }
+      .cb-editor-footer { padding: 0 0.65rem; font-size: 0.68rem; gap: 0.4rem; }
+      .cb-footer-verbose { display: none !important; }
     }
 
     @media (max-width: 480px) {
-      #editor-doc-breadcrumb { display: none; }
       .catalog-btn-text { display: none; }
+      .cb-btn-label-mobile-hide { display: none; }
       .cb-auth-pill #auth-email { display: none; }
       .first-save-action-card { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
-      .cb-editor-nav { gap: 0.35rem; }
+      .cb-editor-nav { gap: 0.25rem; }
+      #editor-status-select { max-width: 96px; padding: 0.25rem 0.35rem !important; }
     }
   </style>
 </head>
@@ -904,8 +962,8 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
             <span class="catalog-btn-text">Catalog</span>
           </button>
-          <button type="button" class="cb-icon-btn" onclick="window.toggleLeftPane()" title="Toggle Document Outline Pane">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          <button type="button" class="cb-icon-btn desktop-only-btn" onclick="window.toggleLeftPane()" title="Toggle Document Outline Pane">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
           </button>
           <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--cb-text-tertiary);" id="editor-doc-breadcrumb">content / posts / untitled.md</span>
           <span class="cb-badge cb-badge-draft" id="editor-timeline-badge">Unsaved Draft</span>
@@ -923,25 +981,26 @@
           </div>
 
           <!-- Zen Mode -->
-          <button class="cb-btn cb-btn-ghost" style="font-size: 0.75rem; padding: 0.3rem 0.6rem;" onclick="window.toggleZenMode()" title="Toggle Distraction-Free Zen Mode (⌘Z)">
+          <button class="cb-btn cb-btn-ghost desktop-only-btn" style="font-size: 0.75rem; padding: 0.3rem 0.6rem;" onclick="window.toggleZenMode()" title="Toggle Distraction-Free Zen Mode (⌘Z)">
             <span>Zen Mode</span>
           </button>
 
-          <!-- Right Dock Toggle -->
-          <button type="button" class="cb-icon-btn" onclick="window.toggleRightPane()" title="Toggle Properties / Preview Dock">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+          <!-- Right Dock Toggle (Desktop — Mobile uses bottom switcher bar) -->
+          <button type="button" class="cb-btn cb-btn-secondary desktop-only-btn" id="btn-toggle-right-dock" style="font-size: 0.75rem; padding: 0.3rem 0.6rem;" onclick="window.toggleRightPane()" title="Toggle Properties &amp; Preview Dock">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+            <span>Inspector</span>
           </button>
 
           <!-- Delete Document Button -->
           <button type="button" class="cb-btn cb-btn-ghost hidden" id="btn-delete-post" style="font-size: 0.75rem; padding: 0.3rem 0.6rem; color: var(--cb-red-signal);" onclick="window.requestDeleteCurrentStory()" title="Delete Document">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-            <span>Delete</span>
+            <span class="cb-btn-label-mobile-hide">Delete</span>
           </button>
 
           <!-- In-Place Save Button -->
           <button class="cb-btn cb-btn-primary" id="btn-save-post" onclick="window.saveCurrentStory()">
             <span id="save-label">Save</span>
-            <span style="font-family: var(--font-mono); font-size: 0.65rem; background: rgba(255,255,255,0.25); padding: 1px 4px; border-radius: 3px;">⌘S</span>
+            <span class="desktop-only-btn" style="font-family: var(--font-mono); font-size: 0.65rem; background: rgba(255,255,255,0.25); padding: 1px 4px; border-radius: 3px;">⌘S</span>
           </button>
         </div>
       </div>
@@ -1037,7 +1096,7 @@
               <div class="cb-editor-footer">
                 <div style="display: flex; align-items: center; gap: 1rem;">
                   <span id="telemetry-word-count">0 words • 1 min read</span>
-                  <span style="color: var(--cb-teal-tech);">● Realtime YAML &amp; Preview Sync</span>
+                  <span class="cb-footer-verbose" style="color: var(--cb-teal-tech);">● Realtime YAML &amp; Preview Sync</span>
                   <div class="cb-telemetry-item" id="telemetry-autosave" style="display: inline-flex; align-items: center; gap: 0.4rem;">
                     <span id="telemetry-autosave-status" style="color: var(--cb-text-secondary);">Autosave: Ready</span>
                     <button type="button" id="btn-toggle-autosave" class="cb-mini-btn" onclick="window.toggleAutosave()" style="padding: 1px 5px; font-size: 0.65rem;">On</button>
@@ -1045,8 +1104,8 @@
                 </div>
                 <div style="display: flex; align-items: center; gap: 0.75rem;">
                   <span style="cursor: pointer;" onclick="window.toggleEditorWrap()" id="btn-toggle-wrap">Soft Wrap: ON</span>
-                  <span>UTF-8</span>
-                  <span>Markdown</span>
+                  <span class="cb-footer-verbose">UTF-8</span>
+                  <span class="cb-footer-verbose">Markdown</span>
                 </div>
               </div>
             </div>
@@ -1062,11 +1121,11 @@
               <div class="cb-dock-tab" id="tab-btn-seo" onclick="window.switchDockTab('seo')">SEO Card</div>
             </div>
             <div style="display: flex; align-items: center; gap: 4px;">
-              <button class="cb-icon-btn" style="width: 22px; height: 22px;" onclick="window.toggleDockSplit()" title="50/50 Split View">
+              <button class="cb-icon-btn desktop-only-btn" id="btn-dock-split" style="width: 24px; height: 24px;" onclick="window.toggleDockSplit()" title="50/50 Split View">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
               </button>
-              <button class="cb-icon-btn" style="width: 22px; height: 22px;" onclick="window.toggleRightPane()" title="Collapse Right Dock">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              <button class="cb-icon-btn" style="width: 26px; height: 26px;" onclick="window.toggleRightPane()" title="Close Inspector Dock">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
               </button>
             </div>
           </div>
@@ -1206,6 +1265,17 @@
               </figure>
               <article class="cb-prose" id="view-rendered-body"></article>
             </div>
+
+            <!-- Real Site CSS & Layout Live Iframe Preview -->
+            <div class="cb-site-css-wrap hidden" id="site-css-preview-wrap">
+              <div class="cb-site-css-bar">
+                <span id="site-css-layout-label">Site Layout: _layouts/post.liquid</span>
+                <button type="button" class="cb-mini-btn" onclick="window.refreshSiteCssPreview(true)" title="Reload Site Layout Preview">Refresh</button>
+              </div>
+              <div class="cb-site-css-iframe-host">
+                <iframe id="site-css-preview-iframe" title="Live Site CSS Preview" sandbox="allow-same-origin allow-scripts"></iframe>
+              </div>
+            </div>
           </div>
 
           <!-- Dock Tab 3: SEO Card Previews -->
@@ -1247,6 +1317,26 @@
           <span class="edge-rail-text">Properties</span>
         </div>
       </div>
+
+      <!-- Mobile Bottom Editor Switcher Bar (<= 768px) -->
+      <nav class="cb-mobile-editor-bar" id="mobile-editor-bar" aria-label="Editor Panels">
+        <button type="button" class="cb-mobile-tab-btn active" id="mob-tab-write" onclick="window.setMobileEditorTab('write')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <span>Write</span>
+        </button>
+        <button type="button" class="cb-mobile-tab-btn" id="mob-tab-outline" onclick="window.setMobileEditorTab('outline')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          <span>Outline</span>
+        </button>
+        <button type="button" class="cb-mobile-tab-btn" id="mob-tab-props" onclick="window.setMobileEditorTab('props')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Properties</span>
+        </button>
+        <button type="button" class="cb-mobile-tab-btn" id="mob-tab-preview" onclick="window.setMobileEditorTab('preview')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>Preview</span>
+        </button>
+      </nav>
     </section>
   </main>
 </div>
@@ -1715,6 +1805,48 @@
   // -------------------------------------------------------------------------
   // 5. Retractable Panes & IDE Shell Controls
   // -------------------------------------------------------------------------
+  function syncMobileEditorTabs(activeTab) {
+    let tab = activeTab;
+    if (!tab) {
+      const leftPane = document.getElementById('pane-left');
+      const rightPane = document.getElementById('pane-right');
+      if (leftPane && leftPane.classList.contains('mobile-open')) {
+        tab = 'outline';
+      } else if (rightPane && rightPane.classList.contains('mobile-open')) {
+        const previewVisible = !document.getElementById('dock-view-preview')?.classList.contains('hidden');
+        tab = previewVisible ? 'preview' : 'props';
+      } else {
+        tab = 'write';
+      }
+    }
+    ['write', 'outline', 'props', 'preview'].forEach(t => {
+      const btn = document.getElementById(`mob-tab-${t}`);
+      if (btn) btn.classList.toggle('active', t === tab);
+    });
+  }
+
+  window.setMobileEditorTab = function(mode) {
+    const leftPane = document.getElementById('pane-left');
+    const rightPane = document.getElementById('pane-right');
+    const backdrop = document.getElementById('nav-backdrop');
+    window.closeMobileDrawers();
+
+    if (mode === 'outline') {
+      if (leftPane) leftPane.classList.add('mobile-open');
+      if (backdrop) backdrop.classList.remove('hidden');
+    } else if (mode === 'props') {
+      window.switchDockTab('props');
+      if (rightPane) rightPane.classList.add('mobile-open');
+      if (backdrop) backdrop.classList.remove('hidden');
+    } else if (mode === 'preview') {
+      window.switchDockTab('preview');
+      if (rightPane) rightPane.classList.add('mobile-open');
+      if (backdrop) backdrop.classList.remove('hidden');
+      if (State.useSiteStyles) window.refreshSiteCssPreview(true);
+    }
+    syncMobileEditorTabs(mode);
+  };
+
   window.closeMobileDrawers = function() {
     const nav = document.getElementById('nav-sidebar');
     const leftPane = document.getElementById('pane-left');
@@ -1724,6 +1856,7 @@
     if (leftPane) leftPane.classList.remove('mobile-open');
     if (rightPane) rightPane.classList.remove('mobile-open');
     if (backdrop) backdrop.classList.add('hidden');
+    syncMobileEditorTabs('write');
   };
 
   window.toggleNav = function(force) {
@@ -1765,6 +1898,7 @@
         if (pane) pane.classList.remove('mobile-open');
         if (backdrop) backdrop.classList.add('hidden');
       }
+      syncMobileEditorTabs();
     } else {
       State.leftPaneCollapsed = typeof force === 'boolean' ? !force : !State.leftPaneCollapsed;
       if (pane) pane.classList.toggle('collapsed', State.leftPaneCollapsed);
@@ -1788,6 +1922,7 @@
         if (pane) pane.classList.remove('mobile-open');
         if (backdrop) backdrop.classList.add('hidden');
       }
+      syncMobileEditorTabs();
     } else {
       State.rightPaneCollapsed = typeof force === 'boolean' ? !force : !State.rightPaneCollapsed;
       if (pane) pane.classList.toggle('collapsed', State.rightPaneCollapsed);
@@ -1834,6 +1969,10 @@
       if (btn) btn.classList.toggle('active', t === tab);
       if (view) view.classList.toggle('hidden', t !== tab);
     });
+    if (tab === 'preview' && State.useSiteStyles) {
+      window.refreshSiteCssPreview(true);
+    }
+    syncMobileEditorTabs();
   };
 
   window.syncEditorHeight = function() {
@@ -1858,10 +1997,84 @@
     window.syncEditorHeight();
   };
 
+  let siteCssPreviewTimer = null;
+  let siteCssPreviewSeq = 0;
+
+  window.refreshSiteCssPreview = function(immediate = false) {
+    if (!State.useSiteStyles) return;
+    clearTimeout(siteCssPreviewTimer);
+
+    const runFetch = async () => {
+      const seq = ++siteCssPreviewSeq;
+      const mdSource = document.getElementById('md-source')?.value || '';
+      const { data: fm, body } = parseFrontmatter(mdSource);
+      const slug = (document.getElementById('inp-slug')?.value || fm?.slug || 'untitled').trim();
+      const layoutLabel = document.getElementById('site-css-layout-label');
+      const iframe = document.getElementById('site-css-preview-iframe');
+      if (!iframe) return;
+
+      if (layoutLabel) layoutLabel.textContent = 'Rendering site layout & CSS...';
+
+      const payloadFm = {
+        ...(fm || {}),
+        title: document.getElementById('inp-headline')?.value || fm?.title || 'Untitled Post',
+        slug,
+        author: document.getElementById('inp-author')?.value || fm?.author || getDefaultAuthorName(),
+        kicker: document.getElementById('inp-kicker')?.value || fm?.kicker || '',
+        category: document.getElementById('inp-category')?.value || fm?.category || '',
+        excerpt: document.getElementById('inp-meta-desc')?.value || fm?.excerpt || '',
+        og_image: document.getElementById('inp-og-image')?.value || fm?.og_image || '',
+        tags: State.tags.length ? State.tags : (fm?.tags || []),
+        layout: fm?.layout || State.currentPostLayout || 'post',
+      };
+
+      try {
+        const res = await apiFetch('/api/preview', {
+          method: 'POST',
+          body: JSON.stringify({
+            content: body,
+            frontmatter: payloadFm,
+            collection: State.currentCollection || 'posts',
+            slug,
+          }),
+        });
+        if (seq !== siteCssPreviewSeq) return;
+        if (res && res.ok) {
+          const data = await res.json();
+          iframe.srcdoc = data.html || '';
+          if (layoutLabel) layoutLabel.textContent = `Site Layout: ${data.layout || '_layouts/post.liquid'}`;
+        } else {
+          if (layoutLabel) layoutLabel.textContent = 'Preview error — fallback active';
+        }
+      } catch {
+        if (seq === siteCssPreviewSeq && layoutLabel) {
+          layoutLabel.textContent = 'Preview failed to reach /api/preview';
+        }
+      }
+    };
+
+    if (immediate) {
+      runFetch();
+    } else {
+      siteCssPreviewTimer = setTimeout(runFetch, 250);
+    }
+  };
+
   window.toggleSiteStyles = function(use) {
     State.useSiteStyles = use;
     const frame = document.getElementById('reader-preview-frame');
-    if (frame) frame.classList.toggle('site-styled', use);
+    const siteWrap = document.getElementById('site-css-preview-wrap');
+    if (frame) {
+      frame.classList.toggle('site-styled', use);
+      frame.classList.toggle('hidden', use);
+    }
+    if (siteWrap) {
+      siteWrap.classList.toggle('hidden', !use);
+    }
+    if (use) {
+      window.setPreviewViewport(State.previewDevice || 'desktop');
+      window.refreshSiteCssPreview(true);
+    }
   };
 
   window.setPreviewViewport = function(device) {
@@ -1871,13 +2084,16 @@
       if (btn) btn.classList.toggle('active', d === device);
     });
     const frame = document.getElementById('reader-preview-frame');
-    if (!frame) return;
-    if (device === 'tablet') {
-      frame.style.maxWidth = '768px'; frame.style.margin = '0 auto';
-    } else if (device === 'mobile') {
-      frame.style.maxWidth = '393px'; frame.style.margin = '0 auto';
-    } else {
-      frame.style.maxWidth = '100%'; frame.style.margin = '0';
+    const iframe = document.getElementById('site-css-preview-iframe');
+    const maxW = device === 'tablet' ? '768px' : device === 'mobile' ? '393px' : '100%';
+    const marginVal = device === 'desktop' ? '0' : '0 auto';
+    if (frame) {
+      frame.style.maxWidth = maxW;
+      frame.style.margin = marginVal;
+    }
+    if (iframe) {
+      iframe.style.maxWidth = maxW;
+      iframe.style.margin = marginVal;
     }
   };
 
@@ -2321,7 +2537,8 @@
     if (permInput) permInput.value = '';
     const catInput = document.getElementById('inp-category');
     if (catInput) catInput.value = '';
-    document.getElementById('inp-author').value = 'Isaac';
+    const defaultAuthor = getDefaultAuthorName();
+    populateAuthorDropdown(defaultAuthor);
     document.getElementById('inp-kicker').value = 'TECH ARCHITECTURE';
     document.getElementById('inp-meta-desc').value = '';
     document.getElementById('inp-og-image').value = '';
@@ -2339,7 +2556,7 @@
       title: '',
       slug: '',
       layout: 'post',
-      author: 'Isaac',
+      author: defaultAuthor,
       kicker: 'TECH ARCHITECTURE',
       excerpt: '',
       slot: 'grid',
@@ -2384,7 +2601,7 @@
     if (permInput) permInput.value = post.permalink || '';
     const catInput = document.getElementById('inp-category');
     if (catInput) catInput.value = post.category || post.frontmatter?.category || '';
-    document.getElementById('inp-author').value = post.author;
+    populateAuthorDropdown(post.author || getDefaultAuthorName());
     document.getElementById('inp-kicker').value = post.kicker;
     document.getElementById('inp-meta-desc').value = post.excerpt;
     document.getElementById('inp-og-image').value = post.og_image || '';
@@ -3006,7 +3223,7 @@
         catEl.value = fm.category || '';
       }
       if (fm.author !== undefined && document.activeElement !== document.getElementById('inp-author')) {
-        document.getElementById('inp-author').value = fm.author || 'Isaac';
+        ensureAuthorOptionAndSelect(fm.author || getDefaultAuthorName());
       }
       if (fm.kicker !== undefined && document.activeElement !== document.getElementById('inp-kicker')) {
         document.getElementById('inp-kicker').value = fm.kicker || '';
@@ -3199,6 +3416,10 @@
     const lineGutter = document.getElementById('line-gutter');
     if (lineGutter) lineGutter.innerHTML = gut;
     window.syncEditorHeight();
+
+    if (State.useSiteStyles) {
+      window.refreshSiteCssPreview(false);
+    }
   };
 
   function updateOutlineFromText(text) {
@@ -3451,6 +3672,84 @@
   // -------------------------------------------------------------------------
   // 12. Authors Directory Operations
   // -------------------------------------------------------------------------
+  function getDefaultAuthorName() {
+    if (Array.isArray(State.authors) && State.authors.length > 0) {
+      const first = State.authors[0]?.frontmatter;
+      if (first?.name) return first.name;
+      if (first?.username) return first.username;
+    }
+    return 'Isaac';
+  }
+
+  function populateAuthorDropdown(preferredValue) {
+    const select = document.getElementById('inp-author');
+    if (!select) return;
+    const desired = (preferredValue !== undefined ? preferredValue : select.value || '').trim();
+    const seen = new Set();
+    const options = [];
+
+    if (Array.isArray(State.authors) && State.authors.length > 0) {
+      State.authors.forEach(a => {
+        const fm = a.frontmatter || {};
+        const name = (fm.name || fm.username || '').trim();
+        const username = (fm.username || '').trim();
+        const role = (fm.role || '').trim();
+        if (!name || seen.has(name.toLowerCase())) return;
+        seen.add(name.toLowerCase());
+        options.push({
+          value: name,
+          username,
+          label: role ? `${name} — ${role}` : (username && username.toLowerCase() !== name.toLowerCase() ? `${name} (@${username})` : name),
+        });
+      });
+    }
+
+    if (options.length === 0) {
+      options.push({ value: 'Isaac', username: 'isaac', label: 'Isaac' });
+      seen.add('isaac');
+    }
+
+    // Match desired author by name or username; if custom/unlisted, preserve it as an option
+    let matchedValue = '';
+    if (desired) {
+      const lowerDesired = desired.toLowerCase();
+      const found = options.find(
+        o => o.value.toLowerCase() === lowerDesired || (o.username && o.username.toLowerCase() === lowerDesired)
+      );
+      if (found) {
+        matchedValue = found.value;
+      } else {
+        options.push({ value: desired, username: '', label: desired });
+        matchedValue = desired;
+      }
+    }
+
+    select.innerHTML = options
+      .map(o => `<option value="${escapeHtml(o.value)}">${escapeHtml(o.label)}</option>`)
+      .join('');
+
+    select.value = matchedValue || options[0].value;
+  }
+
+  function ensureAuthorOptionAndSelect(authorVal) {
+    const select = document.getElementById('inp-author');
+    if (!select) return;
+    const val = (authorVal || '').trim();
+    if (!val) return;
+    const lowerVal = val.toLowerCase();
+    for (let i = 0; i < select.options.length; i++) {
+      if (select.options[i].value.toLowerCase() === lowerVal) {
+        select.selectedIndex = i;
+        return;
+      }
+    }
+    const opt = document.createElement('option');
+    opt.value = val;
+    opt.textContent = val;
+    select.appendChild(opt);
+    select.value = val;
+  }
+
   async function loadAuthors() {
     const res = await apiFetch('/api/authors');
     if (res && res.ok) {
@@ -3460,6 +3759,7 @@
         const countEl = document.getElementById('count-authors');
         if (countEl) countEl.textContent = authors.length;
         renderAuthorsGrid();
+        populateAuthorDropdown();
       }
     }
   }

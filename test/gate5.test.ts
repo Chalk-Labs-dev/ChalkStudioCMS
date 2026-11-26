@@ -1795,6 +1795,48 @@ describe('Phase 5 Verification Gate 5: Semantic Wireframing & CMS Studio Integra
       expect(html).toContain('window.requestDeleteStory');
       expect(html).toContain('window.requestDeleteCurrentStory');
       expect(html).toContain('window.openDeleteConfirmModal');
+      expect(html).toContain('id="mobile-editor-bar"');
+      expect(html).toContain('id="mob-tab-props"');
+      expect(html).toContain('id="mob-tab-preview"');
+      expect(html).toContain('window.setMobileEditorTab');
+      expect(html).toContain('id="btn-toggle-right-dock"');
+      expect(html).toContain('id="site-css-preview-iframe"');
+      expect(html).toContain('window.refreshSiteCssPreview');
+      expect(html).toContain('function populateAuthorDropdown');
+      expect(html).toContain('function ensureAuthorOptionAndSelect');
+    });
+
+    it('renders full site layout and CSS via POST /api/preview for Use Site CSS live preview', async () => {
+      const res = await app.fetch(
+        new Request('http://localhost/api/preview', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Cf-Access-Authenticated-User-Email': 'isaac@thechalkboard.io',
+          },
+          body: JSON.stringify({
+            content: '# Preview Heading\n\nRendered through **actual site layout**.',
+            frontmatter: {
+              title: 'Live Site CSS Preview Test',
+              slug: 'live-css-preview',
+              author: 'Isaac',
+              layout: 'post',
+            },
+            collection: 'posts',
+            slug: 'live-css-preview',
+          }),
+        }),
+        mockEnv,
+        mockExecutionContext
+      );
+
+      expect(res.status).toBe(200);
+      const data = (await res.json()) as { html: string; layout: string };
+      expect(data.layout).toBe('_layouts/post.liquid');
+      expect(data.html).toContain('<base href="/">');
+      expect(data.html).toContain('<style>');
+      expect(data.html).toContain('Live Site CSS Preview Test');
+      expect(data.html).toContain('actual site layout');
     });
   });
 });
