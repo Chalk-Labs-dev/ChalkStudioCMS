@@ -1,0 +1,47 @@
+{
+  "$schema": "https://developers.cloudflare.com/cloudflare-one/api-schemas/access-application.json",
+  "application": {
+    "name": "ChalkStudio CMS Studio & Editorial APIs",
+    "domain": "blog.example.com",
+    "path_rules": [
+      {
+        "path": "/admin*",
+        "description": "Administrative CMS Studio SPA Shell"
+      },
+      {
+        "path": "/api/*",
+        "description": "Editorial REST APIs (Posts, Collections, Notes, Authors, Media, Preview, OCC)"
+      }
+    ],
+    "type": "self_hosted",
+    "session_duration": "24h",
+    "auto_redirect_to_identity": false,
+    "enable_binding_cookie": true,
+    "http_only_cookie_attribute": true,
+    "same_site_cookie_attribute": "lax",
+    "policies": [
+      {
+        "name": "Editorial Staff Access",
+        "decision": "allow",
+        "include": [
+          {
+            "email_domain": {
+              "domain": "example.com"
+            }
+          }
+        ],
+        "require": [
+          {
+            "auth_method": {
+              "auth_method": "otp"
+            }
+          }
+        ]
+      }
+    ],
+    "headers": {
+      "jwt_assertion_header": "Cf-Access-Jwt-Assertion",
+      "user_identity_header": "Cf-Access-Authenticated-User-Email"
+    }
+  }
+}

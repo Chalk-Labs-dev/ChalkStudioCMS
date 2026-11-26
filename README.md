@@ -44,7 +44,7 @@
 - [Data Model & Storage Schema](#data-model--storage-schema)
 - [HTTP API Reference](#http-api-reference)
 - [Verification & Testing](#verification--testing)
-- [Roadmap](#roadmap)
+- [Contributing & Branch Workflow](#contributing--branch-workflow)
 - [License](#license)
 
 ---
@@ -589,6 +589,10 @@ Content starts here in standard GitHub Flavored Markdown...
 | `GET` | `/api/posts/:slug` | Returns post payload: `{ frontmatter, content, hash }` |
 | `POST` | `/api/posts/:slug` | Saves/publishes a post with OCC verification |
 | `DELETE`| `/api/posts/:slug` | Removes a post and purges edge caches |
+| `GET` | `/api/collections/:collection` | Lists documents in any configured collection |
+| `POST` | `/api/collections/:collection/:slug` | Creates/updates a collection document with OCC verification |
+| `DELETE`| `/api/collections/:collection/:slug` | Removes a collection document |
+| `POST` | `/api/preview` | Renders a draft through the active site's Liquid layout & CSS |
 | `GET` | `/api/notes` | Lists all notes (pinned sorted first) |
 | `GET` | `/api/notes/:id` | Returns single note `{ frontmatter, content }` |
 | `POST` | `/api/notes/:id` | Saves/updates a note |
@@ -606,7 +610,7 @@ Content starts here in standard GitHub Flavored Markdown...
 
 ## Verification & Testing
 
-ChalkStudio maintains a rigorous automated test suite with **269 unit and integration tests**:
+ChalkStudio maintains a rigorous automated test suite with **295 unit and integration tests** across 14 test suites:
 
 ```bash
 # Run all Vitest suites
@@ -616,43 +620,22 @@ npm test
 npm run typecheck
 
 # Build standalone NPM distribution (dist/)
-npm run build:package
-
-# Verify Cloudflare Worker bundle & isolate safety
 npm run build
 ```
 
 ---
 
-## Roadmap
-
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                    CHALKSTUDIO CMS DEVELOPMENT ROADMAP                      │
-├──────────────────────────┬──────────────────────────┬───────────────────────┤
-│ Phase 1: Core Decoupling │ Phase 2: Multi-Platform  │ Phase 3: Packaging    │
-│ [✔ SHIPPED]              │ [✔ SHIPPED]              │ [✔ SHIPPED]           │
-│ ├─ StorageAdapter API    │ ├─ Node.js (@hono/node)  │ ├─ @chalklabs/        │
-│ ├─ CacheAdapter API      │ ├─ FsStorageAdapter      │ │  chalkstudio        │
-│ ├─ AuthAdapter API       │ ├─ S3StorageAdapter      │ ├─ 'chalkstudio' CLI  │
-│ └─ _config.yml Loader    │ └─ MemoryCacheAdapter    │ └─ Layout Decoupling  │
-├──────────────────────────┴──────────────────────────┴───────────────────────┤
-│ Phase 4: Core Polish & Tooling [PLANNED]                                    │
-│ ├─ Native SSG Importers (WordPress, Ghost, Hugo, Jekyll)                    │
-│ ├─ Draft Scheduling & Enhanced Tag Taxonomy                                 │
-│ └─ Advanced RSS / Dublin Core Syndication Utilities                         │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
-
----
-
-## Contributing
+## Contributing & Branch Workflow
 
 We welcome contributions to **ChalkStudio CMS**!
+
+- **`dev`**: Active development branch. All pull requests, feature work, and `@dev` prereleases target `dev`.
+- **`main`**: Production release branch. `dev` is merged into `main` only for major/stable releases.
+
 1. Fork the repository.
-2. Create a feature branch (`git checkout -b feature/my-feature`).
+2. Create a feature branch from `dev` (`git checkout -b feature/my-feature dev`).
 3. Ensure all tests pass (`npm test`) and type check succeeds (`npm run typecheck`).
-4. Submit a Pull Request.
+4. Submit a Pull Request targeting `dev`.
 
 ---
 

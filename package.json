@@ -3,6 +3,14 @@
   "version": "1.0.6-dev.0",
   "description": "Ultra-lightweight, database-less, edge-portable publication engine and CMS",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Chalk-Labs-dev/ChalkStudioCMS.git"
+  },
+  "homepage": "https://github.com/Chalk-Labs-dev/ChalkStudioCMS#readme",
+  "bugs": {
+    "url": "https://github.com/Chalk-Labs-dev/ChalkStudioCMS/issues"
+  },
   "type": "module",
   "bin": {
     "chalkstudio": "./bin/chalkstudio.js",
