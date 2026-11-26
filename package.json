@@ -1,6 +1,6 @@
 {
   "name": "@chalklabs/chalkstudio",
-  "version": "1.0.05",
+  "version": "1.0.6-dev.0",
   "description": "Ultra-lightweight, database-less, edge-portable publication engine and CMS",
   "license": "MIT",
   "type": "module",
